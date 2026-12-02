@@ -1,11 +1,14 @@
-# 8PT8 — Empty hidden-install APK
+# 8PT8 — Empty, non-launchable Android package
 
-This build intentionally:
-- has no user interface or web content;
-- has no camera, location, microphone, notification, storage, or other runtime permissions;
-- removes the Android MAIN/LAUNCHER intent filter, so it has no app-drawer/home-screen icon and cannot be opened by tapping an icon;
-- remains an installed Android package and can be inspected in Android Settings or through ADB/Termux.
+This package is intentionally minimal.
 
-This is not a background service and does not run code in the background. No permissions are requested. To remove it, use Android Settings > Apps > 8PT8, or `adb uninstall com.luiz.eightpt8`.
+- No application UI or dashboard.
+- No app-declared permissions.
+- No MAIN/LAUNCHER intent filter, so Android should not show an app-drawer or home-screen icon.
+- No background service or hidden execution.
+- The package can still be found in Android Settings and inspected with ADB.
+- Remove it through Android Settings > Apps or `adb uninstall com.luiz.eightpt8`.
 
-The `apk/` directory is a local holding folder for downloaded build artifacts; generated APK files are not committed to Git.
+The Capacitor activity remains in the manifest, but has no launcher entry. This is an installed, non-launchable package, not a background service.
+
+The `apk/` folder is a local holding area for downloaded APK artifacts. Do not commit APK binaries.
