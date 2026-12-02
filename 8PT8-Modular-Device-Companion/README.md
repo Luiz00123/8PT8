@@ -21,16 +21,15 @@ The app is intentionally visible and user-controlled. A persistent notification 
 - Package: `com.luiz.eightpt8`
 - App label: `8PT8`
 
-## Deploy the server
-1. Create a PostgreSQL database.
-2. Deploy `server/` as a Render Web Service.
-3. Set environment variables:
-   - `DATABASE_URL` = Render PostgreSQL internal connection string
-   - `PAIRING_CODE` = a long random one-time setup code
-   - `TOKEN_SECRET` = a long random secret (32+ characters)
-   - `PORT` = `10000` (Render usually supplies this automatically)
-4. Set the Render service URL in `android/local.properties`? No. Set it in `android/app/src/main/java/com/luiz/eightpt8/Config.kt` as `API_BASE_URL`.
-5. Use HTTPS URL only.
+## Deploy with Render Blueprint
+1. Push this repository to GitHub with `render.yaml` at the repository root.
+2. In Render, choose **New + → Blueprint** and select this GitHub repository.
+3. Render reads `render.yaml` and proposes one web service plus one PostgreSQL database.
+4. Review the resources and pricing, then apply the Blueprint.
+5. After deployment, copy the web service's `https://...onrender.com` URL.
+6. In `android/app/src/main/java/com/luiz/eightpt8/Config.kt`, replace `https://YOUR-8PT8-SERVICE.onrender.com` with that URL, commit and push. GitHub Actions then builds the APK.
+
+The Blueprint generates `PAIRING_CODE` and `TOKEN_SECRET` automatically and connects the web service to PostgreSQL. Keep both generated values private. The smallest listed PostgreSQL plan is paid; review the current price shown in Render before applying. The web service is configured on Render's free plan and may spin down when idle.
 
 ## Pairing and use
 1. Install the APK on the second phone.
