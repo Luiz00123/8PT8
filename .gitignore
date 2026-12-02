@@ -1,6 +1,7 @@
 node_modules/
-dist/
-android/
-*.apk
-*.aab
-.DS_Store
+.env
+.gradle/
+build/
+local.properties
+*.jks
+*.keystore
