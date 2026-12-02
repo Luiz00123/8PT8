@@ -3,27 +3,23 @@ name: 8PT8 Android APK
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
   build:
-    name: Build debug APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
-
     steps:
-      - name: Checkout source
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -35,19 +31,18 @@ jobs:
         uses: android-actions/setup-android@v3
 
       - name: Install Android SDK packages
-        run: |
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Install JavaScript dependencies
+      - name: Install dependencies
         run: npm install
 
-      - name: Build empty web assets
+      - name: Build web assets
         run: npm run build
 
-      - name: Generate native Android project
+      - name: Generate Android project
         run: npx cap add android
 
-      - name: Sync Capacitor
+      - name: Sync native plugins and permissions
         run: npx cap sync android
 
       - name: Build debug APK
@@ -62,4 +57,4 @@ jobs:
           name: 8PT8-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30

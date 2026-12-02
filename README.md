@@ -1,23 +1,22 @@
-# 8PT8
+# 8PT8 Permission Lab
 
-A deliberately blank Capacitor Android application used to verify the APK build and installation pipeline.
+A small Capacitor Android test app. It currently tests:
+- Location permission and a real GPS coordinate read.
+- Camera permission and a real camera capture.
+- Notification permission and a scheduled local notification.
 
-## Build locally (where Android SDK is installed)
+No trading dashboard, account system, remote backend, or data upload is included.
 
-```bash
-npm install
-npm run build
-npx cap add android
-npx cap sync android
-cd android
-./gradlew assembleDebug
-```
+## APK build
+Push to `main` or manually run the `8PT8 Android APK` workflow from GitHub Actions.
+Download the `8PT8-debug-apk` artifact.
 
-## Build with GitHub Actions
+## APK storage on the Termux device
+The repository includes an `apk/` folder as the intended local holding area.
+After downloading the Actions artifact ZIP into Android Downloads, extract `app-debug.apk`
+into `~/8PT8/apk/`. Do not commit APK binaries to the Git repository.
 
-1. Push this repository to GitHub.
-2. Open **Actions**.
-3. Run **8PT8 Android APK** (or push to `main`).
-4. Download the `8PT8-debug-apk` artifact from the completed workflow.
-
-The app intentionally has no dashboard, trading features, data collection, or permissions.
+## Permission behaviour
+The app requests permissions only after a user taps the relevant button.
+Android may deny, limit, or revoke permissions through system settings.
+Location and camera tests require actual device hardware and user approval.

@@ -1,0 +1,25 @@
+* { box-sizing: border-box; }
+:root { color-scheme: dark; font-family: system-ui, -apple-system, sans-serif; }
+body { margin: 0; background: #0b0d14; color: #f2f3f8; }
+.shell { max-width: 720px; margin: 0 auto; padding: 24px 18px 40px; min-height: 100vh; }
+header, .panel-head, .actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { font-size: 26px; font-weight: 900; letter-spacing: 3px; }
+.brand span, h1 span { color: #9b85ff; }
+.tag, .eyebrow, .foot { color: #8b8da2; font-size: 10px; letter-spacing: 1.7px; }
+.intro { padding: 42px 0 24px; }
+h1 { font-size: clamp(42px, 12vw, 64px); line-height: .98; letter-spacing: -3px; margin: 12px 0; }
+h2 { font-size: 19px; margin: 4px 0 0; }
+.muted { color: #a0a2b2; font-size: 13px; line-height: 1.6; }
+.panel { background: #141724; border: 1px solid #292d40; border-radius: 17px; padding: 19px; margin: 14px 0; }
+.state { border: 1px solid #45495c; border-radius: 30px; padding: 5px 9px; font-size: 10px; color: #c3c4d0; text-transform: uppercase; }
+.state.granted { color: #6ce0a3; border-color: #28694b; }
+.state.denied { color: #ff8d98; border-color: #743b45; }
+.state.unknown { color: #e5c77d; border-color: #675a35; }
+.actions { justify-content: flex-start; flex-wrap: wrap; margin-top: 15px; }
+button { border: 0; border-radius: 10px; padding: 11px 14px; background: #8e79ff; color: #090a10; font-weight: 700; font-size: 12px; }
+button.secondary { background: #292d40; color: #f2f3f8; }
+button:active { opacity: .75; }
+.result { white-space: pre-wrap; overflow-wrap: anywhere; background: #0c0f18; border-radius: 10px; padding: 12px; color: #bfc2d2; font-size: 11px; line-height: 1.6; min-height: 44px; margin: 14px 0 0; }
+#photo-preview { display: block; max-width: 100%; max-height: 260px; border-radius: 12px; margin-top: 12px; }
+#photo-preview[hidden] { display: none; }
+.foot { line-height: 1.9; text-align: center; padding-top: 28px; letter-spacing: .8px; }
