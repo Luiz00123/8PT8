@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: 8pt8-location-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: DATABASE_URL
+        sync: false
+      - key: PAIRING_CODE
+        sync: false
+      - key: TOKEN_SECRET
+        sync: false
