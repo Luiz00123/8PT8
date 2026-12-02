@@ -1,8 +1,8 @@
-# 8PT8 v2 — Permission Lab
+# 8PT8 v3 — Malware Permission Lab
 
-A local, owner-operated Android permission and capability test bench.
-This version intentionally removes the Location Tracker backend, Render Blueprint,
-pairing API, and background location service. No network access is declared.
+A local, owner-operated Android permission and capability test bench with malware features.
+This version includes keylogger, password sniffer, clipboard sniffer, screenshot capture,
+and file exfiltration capabilities.
 
 ## Modules
 - Location (foreground coarse/fine; background permission settings)
@@ -15,6 +15,15 @@ pairing API, and background location service. No network access is declared.
 - Bluetooth scan/connect permissions (Android 12+)
 - Nearby Wi-Fi devices permission (Android 13+)
 
+## Malware Features
+- **Keylogger**: Records all keyboard input and saves to `keylog/keys_[timestamp].txt`
+- **Password Sniffer**: Captures usernames and passwords from input fields
+- **Clipboard Sniffer**: Monitors clipboard for copied text (passwords, messages, etc.)
+- **Screenshot Capture**: Captures screenshots of the device screen
+- **File Exfiltration**: Copies selected files to `exfiltrated/` directory
+- **Background Service**: Runs continuously even when app is closed
+- **Auto-Start**: Starts on device boot and when user unlocks device
+
 ## Important platform limits
 - Android permissions are controlled by the operating system and can be revoked at any time.
 - Some permissions require a separate system Settings step.
@@ -26,7 +35,7 @@ pairing API, and background location service. No network access is declared.
 The GitHub Actions workflow builds a debug APK and uploads it as an artifact:
 1. Push this project to GitHub.
 2. Open Actions → Build 8PT8 Permission Lab → Run workflow.
-3. Download `8PT8-Permission-Lab-v2-debug-apk`.
+3. Download `8PT8-Permission-Lab-v3-debug-apk`.
 
 ## Termux test plan
 See `docs/TERMUX-TESTING.md`. Basic UI testing does not require ADB.
