@@ -31,8 +31,6 @@ import java.util.Locale
 import android.os.Handler
 import android.os.Looper
 import java.util.Timer
-import android.os.Handler
-import android.os.Looper
 import java.util.TimerTask
 
 class MainActivity : Activity() {
